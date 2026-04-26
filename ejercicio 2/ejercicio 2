@@ -1,0 +1,42 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+h = 0.05
+x = np.arange(0, 2 + h, h)
+f = lambda x: np.exp(x)
+df_analitica = lambda x: np.exp(x)
+
+x_eval = x[1:-1]
+y_exa = df_analitica(x_eval)
+df_ade = (f(x_eval + h) - f(x_eval)) / h
+df_atr = (f(x_eval) - f(x_eval - h)) / h
+df_cen = (f(x_eval + h) - f(x_eval - h)) / (2 * h)
+
+err_abs = np.abs(y_exa - df_cen)
+err_cuad = (y_exa - df_cen)**2
+
+# Ventana 1: Derivadas
+plt.figure("Ejercicio 2 - Derivadas", figsize=(8, 5))
+plt.plot(x, df_analitica(x), 'k-', label='Exacta (e^x)', lw=2)
+plt.plot(x_eval, df_ade, 'r--', label='Adelante')
+plt.plot(x_eval, df_atr, 'g--', label='Atrás')
+plt.plot(x_eval, df_cen, 'b:', label='Centrada')
+plt.title("Ejercicio 2: Derivada Exacta vs Aproximaciones")
+plt.legend(); plt.grid(True)
+plt.show(block=False)
+
+# Ventana 2: Errores
+plt.figure("Ejercicio 2 - Errores", figsize=(8, 5))
+plt.plot(x_eval, err_abs, 'r-', label='Error Absoluto')
+plt.plot(x_eval, err_cuad, 'b--', label='Error Cuadrático')
+plt.title("Ejercicio 2: Análisis de Errores Numéricos")
+plt.legend(); plt.grid(True)
+plt.show(block=False)
+
+# Ventana 3: Tabla (Primeros 20 puntos)
+fig, ax = plt.subplots(num="Ejercicio 2 - Tabla", figsize=(8, 7))
+ax.axis('off')
+datos = np.vstack([x_eval, y_exa, df_cen, err_abs, err_cuad]).T[:20]
+ax.table(cellText=np.round(datos, 4), colLabels=['x', 'Exacta', 'Centrada', 'Err Abs', 'Err Cuad'], loc='center')
+plt.title("Ejercicio 2: Tabla de Datos")
+plt.show()

@@ -1,0 +1,51 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Configuración del Ejercicio
+h = 0.1
+x = np.arange(0, np.pi + h, h)
+f = lambda x: np.sin(x)
+df_analitica = lambda x: np.cos(x)
+
+# 2. Diferenciación Numérica
+x_eval = x[1:-1]
+y_exa = df_analitica(x_eval)
+df_ade = (f(x_eval + h) - f(x_eval)) / h
+df_atr = (f(x_eval) - f(x_eval - h)) / h
+df_cen = (f(x_eval + h) - f(x_eval - h)) / (2 * h)
+
+# 3. Cálculo de Errores
+err_abs = np.abs(y_exa - df_cen)
+err_rel = err_abs / np.where(y_exa == 0, 1, np.abs(y_exa))
+err_cuad = (y_exa - df_cen)**2
+
+# --- VENTANAS SEPARADAS ---
+
+# Ventana 1: Gráfica de Derivadas (Punto 3)
+plt.figure("Ejercicio 1 - Gráfica de Derivadas", figsize=(8, 5))
+plt.plot(x, df_analitica(x), 'k-', label='Analítica (cos x)', lw=2)
+plt.plot(x_eval, df_ade, 'r--', label='Adelante')
+plt.plot(x_eval, df_atr, 'g--', label='Atrás')
+plt.plot(x_eval, df_cen, 'b:', label='Centrada')
+plt.title("Ejercicio 1: Comparación de Derivadas")
+plt.xlabel("x"); plt.ylabel("f'(x)")
+plt.legend(); plt.grid(True)
+plt.show(block=False) # Permite que se abran las otras ventanas
+
+# Ventana 2: Gráfica de Errores (Punto 3 de Instrucciones)
+plt.figure("Ejercicio 1 - Evolución de Errores", figsize=(8, 5))
+plt.plot(x_eval, err_abs, 'm-', label='Error Absoluto')
+plt.plot(x_eval, err_cuad, 'c--', label='Error Cuadrático')
+plt.title("Ejercicio 1: Evolución de los Errores")
+plt.xlabel("x"); plt.ylabel("Error")
+plt.legend(); plt.grid(True)
+plt.show(block=False)
+
+# Ventana 3: Tabla de Resultados (Punto 1 de Entrega)
+fig, ax = plt.subplots(num="Ejercicio 1 - Tabla de Datos", figsize=(8, 6))
+ax.axis('off')
+datos = np.vstack([x_eval, y_exa, df_cen, err_abs, err_cuad]).T
+columnas = ['x', 'Analítica', 'Centrada', 'Err. Abs', 'Err. Cuad']
+ax.table(cellText=np.round(datos, 4), colLabels=columnas, loc='center', cellLoc='center')
+plt.title("Ejercicio 1: Tabla de Resultados Numéricos")
+plt.show()
